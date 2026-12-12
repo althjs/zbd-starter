@@ -47,6 +47,13 @@
 		}
 	}
 
+	// 안드로이드 브라우저 — 웹앱 / 즈비드 앱(구글 플레이, 업체 자동 연결·이 앱이 기본 앱) 중 고르게 한다
+	const ANDROID = typeof navigator != 'undefined' && /Android/i.test(navigator.userAgent || '') && !isStandalone();
+	let pick = $state<{ name: string; url: string; native: string } | null>(null);
+	function nativeUrl(host: string, app: string) {
+		const play = `https://play.google.com/store/apps/details?id=kr.zbd.android&referrer=${encodeURIComponent(`host=${host}&app=${app}`)}`;
+		return `intent://connect?host=${encodeURIComponent(host)}&app=${app}#Intent;scheme=zbdchat;package=kr.zbd.android;S.browser_fallback_url=${encodeURIComponent(play)};end`;
+	}
 	let prompt = $state<any>(typeof window != 'undefined' ? (window as any).__zbdInstallPrompt || null : null);
 	let installed = $state(installedApps());
 	$effect(() => {
@@ -85,7 +92,9 @@
 			});
 		for (const a of Object.values(SINGLE_APPS)) {
 			if (!a.host || !a.url || installed.includes(a.key) || SINGLE_APP?.key == a.key || !checkAuth(a.home)) continue;
-			out.push({ key: a.key, name: a.name, ...APPS[a.key], run: () => window.open(a.url + '?install=1', '_blank') });
+			const web = a.url + '?install=1';
+			const app = a.key == 'messenger' ? 'chat' : a.key;
+			out.push({ key: a.key, name: a.name, ...APPS[a.key], run: () => (ANDROID ? (pick = { name: a.name, url: web, native: nativeUrl(a.host, app) }) : window.open(web, '_blank')) });
 		}
 		return out;
 	});
@@ -93,6 +102,26 @@
 		for (const it of items) loadIcon(it.key);
 	});
 </script>
+
+{#if pick}
+	<div class="dash-pick-bg" role="presentation" onclick={() => (pick = null)}>
+		<div class="dash-pick" role="dialog" aria-modal="true" tabindex="-1" onclick={(e) => e.stopPropagation()} onkeydown={(e) => e.key == 'Escape' && (pick = null)}>
+			<h6>{pick.name} 설치 방법</h6>
+			<a class="dash-pick-btn main" href={pick.native} onclick={() => (pick = null)}>즈비드 앱으로 설치 (구글 플레이)</a>
+			<small>이미 깔려 있으면 바로 이 사이트에 연결하고, 없으면 플레이스토어로 가요. 설치 뒤 자동으로 연결돼요.</small>
+			<button
+				type="button"
+				class="dash-pick-btn"
+				onclick={() => {
+					window.open(pick?.url, '_blank');
+					pick = null;
+				}}>웹앱으로 설치</button
+			>
+			<small>스토어 없이 브라우저에서 바로 홈 화면에 추가해요.</small>
+			<button type="button" class="dash-pick-x" onclick={() => (pick = null)}>닫기</button>
+		</div>
+	</div>
+{/if}
 
 {#if items.length}
 	<section class="dash-apps">
@@ -117,6 +146,64 @@
 {/if}
 
 <style>
+	.dash-pick-bg {
+		position: fixed;
+		inset: 0;
+		z-index: 1500;
+		background: rgba(0, 0, 0, 0.45);
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		padding: 16px;
+	}
+	.dash-pick {
+		background: var(--zc-fff, #fff);
+		border-radius: 14px;
+		padding: 20px;
+		width: 100%;
+		max-width: 360px;
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+	}
+	.dash-pick h6 {
+		margin: 0 0 4px;
+		font-size: 17px;
+		font-weight: 700;
+	}
+	.dash-pick small {
+		font-size: 12px;
+		color: var(--zc-888, #888);
+		margin-top: -4px;
+	}
+	.dash-pick-btn {
+		display: block;
+		text-align: center;
+		padding: 12px;
+		border-radius: 10px;
+		border: 1px solid var(--zc-eee, #ddd);
+		background: none;
+		color: inherit;
+		font: inherit;
+		font-weight: 600;
+		text-decoration: none;
+		cursor: pointer;
+	}
+	.dash-pick-btn.main {
+		background: #31726c;
+		border-color: #31726c;
+		color: #fff;
+	}
+	.dash-pick-x {
+		align-self: flex-end;
+		background: none;
+		border: 0;
+		color: inherit;
+		font: inherit;
+		cursor: pointer;
+		padding: 6px 4px;
+	}
+
 	.dash-apps {
 		background: var(--zc-fff, #fff);
 		border-radius: 14px;
