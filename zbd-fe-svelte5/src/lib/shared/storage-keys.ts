@@ -29,6 +29,8 @@ export const SK = {
 		themeOpts: 'zbd:admin:themeOpts',
 		darkMode: 'zbd:admin:darkMode',
 		settingGroupFolded: 'zbd:admin:settingGroupFolded',
+		/** 시스템 모니터 CPU 추이 — 새로고침해도 이어 그리게 최근 포인트 저장 */
+		monitorCpuHistory: 'zbd:admin:monitorCpuHistory',
 		sideNavMode: 'zbd:admin:sideNavMode',
 		pageSize: 'zbd:admin:pageSize',
 		pageBorder: 'zbd:admin:pageBorder',
@@ -103,6 +105,7 @@ export const SK = {
 	/** 웹하드 */
 	explorer: {
 		mdViewMode: 'zbd:explorer:mdViewMode',
+		treeWidth: 'zbd:explorer:treeWidth',
 		lastPath: (rootFolder: string) => `zbd:explorer:lastPath:${rootFolder}`,
 		mdSplitRatio: (resizeKey: string, dir: string) => `zbd:explorer:mdSplitRatio:${resizeKey}_${dir}`
 	},
