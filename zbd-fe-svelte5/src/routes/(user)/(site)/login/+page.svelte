@@ -81,7 +81,7 @@
 	function finish(data: { token?: string; isAdditionalInfoRequired?: boolean }) {
 		saveToken('user', data?.token); // 운영은 서버가 세션 쿠키로 심는다
 		if (data?.isAdditionalInfoRequired) {
-			location.replace('/user/join');
+			location.replace('/user/my/account'); // 빠진 정보(닉네임·생년월일·주소)는 회원 정보에서 채운다 — /user/join 은 새 가입 화면
 			return;
 		}
 		const back = backUrl();

@@ -4,6 +4,7 @@
 	 * 칸: 도형(누르면 편집) · 제목(작성자·고친 사람·일정·「n분 전」·접기·상태) · 설명(마크다운/HTML) · 답글 · 좋아요(+개발자 JSON) · 삭제·공유 링크.
 	 * 접힘은 이 브라우저 `shape_{보드}_{문서}_{도형}` (React 와 같은 자리). `?shapeId=` 면 그 줄을 노랗게 하고 가운데로.
 	 */
+	import { shapeLockedBy } from './shape-lock.ts';
 	import { page } from '$app/state';
 	import { date, shortDate } from '#lib/shared/format.ts';
 	import { cx, sx as toClass } from '#lib/shared/mui/sx.ts';
@@ -153,7 +154,7 @@
 						<td class="MuiTableCell-root MuiTableCell-body MuiTableCell-sizeMedium MuiTableCell-alignCenter" style="position:relative;vertical-align:top">
 							{#if !plain}<Icon name="arrow_drop_up" sx={{ cursor: 'pointer', position: 'absolute', top: 0, left: 0, fontSize: '20px', color: 'var(--adm-action)' }} />{/if}
 							<div class="MuiStack-root" style="display:flex;flex-direction:column;align-items:center">
-								<IconButton disabled={!!x.activeEditorName && x.activeEditorName !== profile?.name} onclick={() => openEditor(x)}>
+								<IconButton disabled={!!shapeLockedBy(x, profile?.name)} onclick={() => openEditor(x)}>
 									{#if (x.parentShapeId || 0) > 0}<Icon name="subdirectory_arrow_right" size="Small" sx={{ color: GT(600, '#a0a0a0') }} />{:else}<Icon
 											name={icon(x.type)}
 											sx={{ color: x.color || 'inherit' }}

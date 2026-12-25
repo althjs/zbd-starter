@@ -26,7 +26,7 @@
 	<p class={cx(t, 'created-at')}><span>{'등록일: '}</span>{date(o.createdAt)}</p>
 	<p class={cx(ti, 'view-cnt')}><Icon name="remove_red_eye" sx={ic} /><span>{'조회수: '}</span>{number(o.json?.viewCount || 0)}</p>
 	{#if postGroup?.feature?.useComment && (o.json?.commentCount || 0) > 0}
-		<p class={cx(ti, 'comment-cnt')}><Icon name="chat" sx={ic} /><span>{'코맨트: '}</span>{number(o.json?.commentCount || 0)}</p>
+		<p class={cx(ti, 'comment-cnt')}><Icon name="chat" sx={ic} /><span>{'댓글: '}</span>{number(o.json?.commentCount || 0)}</p>
 	{/if}
 	{#if postGroup?.feature?.useLike && (o.json?.reaction?.LL || 0) > 0}
 		<p class={cx(ti, 'like-cnt')}><Icon name="thumb_up" sx={ic} /><span>{'좋아요: '}</span>{number(o.json?.reaction?.LL || 0)}</p>

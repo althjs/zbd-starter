@@ -188,6 +188,27 @@ ORDER BY updatedAt desc, postId desc`, t.Key)
 		}
 		os = append(os, o)
 	}
+	ns, e := query(ctx, q, `SELECT notiId, adminId, userId, Json, UNIX_TIMESTAMP(createdAt)*1000 as createdAt FROM notifications WHERE hostingId = ? AND userId = 0 AND (adminId = 0 OR adminId = ?)`, t.HostingID, t.Key)
+	if e != nil {
+		ns = nil // 웹 푸시 플러그인 전엔 알림함 표가 없다 — 머리줄 알림은 문의·공지만
+	}
+	for _, oo := range ns {
+		j, e := jsx.ParseString(jsx.StrOrEmpty(oo.V("Json")))
+		jm, _ := j.(*jsx.OrderedMap)
+		if e != nil || jm == nil {
+			err = errFmt("알림 Json 을 읽지 못함")
+			return
+		}
+		oo.Set("Json", jm)
+		oo.Set("groupKey", "PWA")
+		oo.Set("postId", "p"+jsx.Str(oo.V("notiId")))
+		nick := jm.V("nickname")
+		if !jsx.Truthy(nick) {
+			nick = ""
+		}
+		oo.Set("nickname", nick)
+		os = append(os, oo)
+	}
 	a, err := queryOne(ctx, q, `SELECT json FROM admins WHERE adminId = ?`, t.Key)
 	if err != nil {
 		return

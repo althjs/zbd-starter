@@ -248,6 +248,6 @@ Windows 는 https://zbd.kr/upload/ZBD/cli/claude-install.bat 을 받아 더블�
 붙인 뒤:
 1. `run_dev` 를 다시 띄운다 — 소켓 서버(`plugins/zbd-socket`)도 같이 빌드·실행되고, 관리자 메뉴에 「Claude 협업 › 업무 채팅」 이 생긴다.
 2. 바뀐 파일을 `git status` 로 보고 커밋한다(플러그인 코드도 내 저장소의 일부가 된다). 단, 플러그인이 붙인 파일은 **다음 `zbd update` 때 플러그인의 새 판으로 덮인다**(8절) — 직접 고치지 않는 것이 좋다.
-3. 업무 채팅의 🔌 「중계 연결 만들기」 → Claude 를 돌릴 장비에서 `zbd install claude-integration`(Windows 는 `claude-install.bat`) — 묻는 칸에 관리자 주소(개발 PC 면 `http://localhost:5000`)·번호·비밀값·일할 폴더.
+3. 업무 채팅 중계(내 PC 의 Claude 와 잇는 프로그램)는 따로 만들 것이 없다 — 개발 화면은 `run_dev` 가, 운영 사이트는 `zbd deploy` 가 Claude Code 로그인·중계 등록까지 하고 이 PC 에 띄운다. 업무 채팅 메뉴를 열어 말을 걸면 된다.
 
 운영 서버에는 `zbd deploy`(7절)가 소켓 서버(systemd `{이름}-socket`)와 nginx `/ws` 연결까지 같이 올린다.

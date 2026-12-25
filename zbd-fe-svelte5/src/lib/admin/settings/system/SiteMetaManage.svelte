@@ -15,7 +15,7 @@
 	import Icon from '../../ui/Icon.svelte';
 	import IconButton from '../../ui/IconButton.svelte';
 	import { alert, toast } from '../../ui/modal.svelte.ts';
-	import { adminImagePrefix, isSuperAdmin } from '../../meta.svelte.ts';
+	import { adminImagePrefix, getMeta, isSuperAdmin } from '../../meta.svelte.ts';
 	import { admin } from '../../profile.svelte.ts';
 	import { ADMIN_THEMES } from '../../theme/palettes.ts';
 	import { clone } from '../common.ts';
@@ -38,6 +38,10 @@
 	// 업데이트 알림 스위치 — Claude 통합 플러그인 부품(없으면 칸이 안 생긴다)
 	const updNoticeMods = import.meta.glob<{ default: Component<any> }>('../../collab/claude/UpdateNoticeSetting.svelte', { eager: true });
 	const UpdateNoticeC = Object.values(updNoticeMods)[0]?.default;
+	// 기능별 「웹소켓 사용」 — 웹소켓 연동 플러그인 부품(없으면 안 보인다)
+	const rtMods = import.meta.glob<{ default: Component }>('../plugins/RealtimeSwitches.svelte', { eager: true });
+	const RealtimeC: Component | undefined = Object.values(rtMods)[0]?.default;
+	const hasRealtime = Object.keys(rtMods).length > 0;
 	const hasSupport = Object.keys(supportSetMods).length > 0;
 	let { meta, hostingId, onChange }: { meta: any; hostingId: string; onChange: (m: any) => void } = $props();
 	const siteDefault = { title: '', logo: null, favicon: null };
@@ -52,6 +56,9 @@
 	const set = (k: string, v: any) => (json = { ...json, [k]: v });
 	const setSeo = (k: string, v: any) => (json = { ...json, adminSeo: { ...(json.adminSeo || {}), [k]: v } });
 	async function save() {
+		// 웹소켓 스위치는 누르는 즉시 따로 저장된다 — 이 화면을 연 뒤 바꾼 값을 옛 값으로 덮지 않게
+		const rt = getMeta('SITE', 'realtime');
+		if (hasRealtime && showImages && rt) json = { ...json, realtime: rt };
 		const o = await api.put(`/service/admin/meta/${meta.metaKey}${hostingId ? `?hostingId=${hostingId}` : ''}`, json);
 		if (!o.ok) return alert('저장 도중 오류가 발생하였습니다.');
 		onChange({ ...meta, json: clone(json) });
@@ -85,7 +92,7 @@
 		'본문 배경색(다크)': { lines: ['다크 모드일 때 내용 영역의 바탕색이에요.', '카드(#1a1a1a)보다 어둡게 두면 카드가 잘 보여요. 비우면 다크 기본(#0a0a0a).'] },
 		'관리자 로그인 유지 기간': {
 			lines: [
-				'관리자(backyard·메신저·메일 앱)가 이 기간 동안 접속하지 않으면 로그아웃돼요.',
+				'관리자(업무 화면·메신저·메일 앱)가 이 기간 동안 접속하지 않으면 로그아웃돼요.',
 				'접속할 때마다 다시 이 기간으로 늘어나요. 비우면 30일(최대 400일).',
 				'회원 로그인 유지 기간은 「홈페이지」 탭에 있어요.'
 			]
@@ -164,7 +171,7 @@
 			/>
 			<span class="MuiTypography-root MuiTypography-body2">일</span>
 			<span class={cx('MuiTypography-root MuiTypography-caption', toClass({ color: 'var(--gt-700, #909090)' }))}
-				>관리자(backyard·메신저·메일 앱)가 이 기간 동안 접속하지 않으면 로그아웃됩니다. 접속할 때마다 다시 이 기간으로 늘어납니다. 비워 두면 30일(최대 400일).</span
+				>관리자(업무 화면·메신저·메일 앱)가 이 기간 동안 접속하지 않으면 로그아웃됩니다. 접속할 때마다 다시 이 기간으로 늘어납니다. 비워 두면 30일(최대 400일).</span
 			>
 		</div>
 	{/snippet}
@@ -253,7 +260,7 @@
 	{#snippet info()}<SiteBasicInfoForm item={json} onChange={(o) => (json = o)} />{/snippet}
 	{#snippet sup()}<SiteSuperAdminSettingForm item={json} onChange={set} />{/snippet}
 	<div class="sgrps">
-		<SettingGroup title="관리자 화면" desc="관리자(backyard) 화면의 이름과 색" wrap>
+		<SettingGroup title="관리자 화면" desc="관리자 화면의 이름과 색" wrap>
 			{@render row('페이지 타이틀', title, 160, 0)}
 			{@render row('관리자 테마', theme, 170, 0)}
 			{@render row('본문 배경색', bg, 360, 1)}
@@ -282,6 +289,7 @@
 				{@render sup()}
 			</SettingGroup>
 		{/if}
+		{#if RealtimeC && showImages}<RealtimeC />{/if}
 	</div>
 
 	<div class={cx('MuiStack-root', toClass({ flexDirection: 'row', justifyContent: 'space-between', gap: 8 }))}>

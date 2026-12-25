@@ -18,14 +18,14 @@
 	function click() {
 		if (!session.profile?.userId) return doLogin();
 		if (session.profile.isAdditionalInfoRequired) {
-			toast('회원가입을 완료해 주세요');
-			goto('/user/join');
+			toast('필요한 정보를 먼저 입력해 주세요');
+			goto('/user/my/account');
 			return;
 		}
 		openPostEditor({ groupKey: postGroup.groupKey, groupSubKey, onSave: updatePost });
 	}
 </script>
 
-{#if canWrite && !session.profile?.isAdditionalInfoRequired}
+{#if canWrite}
 	<MuiButton class="write-btn" variant="outlined" size="small" onclick={click}>{postGroup?.feature?.writeButtonText || '글 쓰기'}</MuiButton>
 {/if}

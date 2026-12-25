@@ -25,11 +25,33 @@ export interface SiteFeatureItem {
 
 export const siteFeatures: SiteFeatureItem[] = [
 	{
+		key: 'userMemberJoinForceAdditionalInfo',
+		label: '빠진 회원 정보 필수입력',
+		desc: '이름과 아래에서 켠 항목(닉네임·생년월일/성별·주소)이 빠진 회원은 로그인 뒤 회원 정보 화면에서 채워야 글을 쓸 수 있습니다.',
+		type: 'boolean',
+		group: 'MEMBER'
+	},
+	{
+		key: 'userMemberNicknameRequired',
+		label: '닉네임 필수',
+		desc: '닉네임을 필수로 입력받습니다(「빠진 회원 정보 필수입력」 을 켰을 때 적용).',
+		type: 'boolean',
+		group: 'MEMBER'
+	},
+	{
 		key: 'useMemberAddress',
 		label: '주소정보 받기',
 		desc: '회원가입폼에 주소정보도 받습니다.',
 		type: 'boolean',
 		group: 'MEMBER'
+	},
+	{
+		key: 'isRequiredMemberAddress',
+		label: '주소정보 필수입력',
+		desc: '주소를 필수로 입력받습니다(「빠진 회원 정보 필수입력」 을 켰을 때 적용).',
+		type: 'boolean',
+		group: 'MEMBER',
+		condition: (feature: SiteFeature) => !!feature?.useMemberAddress
 	},
 	{
 		key: 'useMemberDemographic',

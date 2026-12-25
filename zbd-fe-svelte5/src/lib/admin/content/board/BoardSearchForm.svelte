@@ -3,6 +3,7 @@
 	 * 게시판 검색 칸(React board/components/BoardSearchForm) — 작성일 기간(빠른 단추) + 검색어 + 공개상태 + 진행상태.
 	 * 검색 엔진(useES) 게시판은 엔터·「검색」 때만 읽고, 아니면 글자를 칠 때마다 화면이 거른다.
 	 */
+	import { untrack } from 'svelte';
 	import Select from '#lib/shared/mui/Select.svelte';
 	import TextField from '#lib/shared/mui/TextField.svelte';
 	import { cx, sx as toClass, type Sx } from '#lib/shared/mui/sx.ts';
@@ -37,7 +38,10 @@
 	let s = $state<BoardSearch>({ ...search });
 	$effect(() => {
 		const next = { ...search };
-		if (JSON.stringify(next) !== JSON.stringify($state.snapshot(s))) s = next;
+		// 밖의 검색 조건이 바뀔 때만 맞춘다 — s 까지 지켜보면 치던 글자가 바로 되돌아간다
+		untrack(() => {
+			if (JSON.stringify(next) !== JSON.stringify($state.snapshot(s))) s = next;
+		});
 	});
 	const postGroup = $derived(getPostGroup(search.groupKey));
 

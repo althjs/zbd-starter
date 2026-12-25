@@ -43,7 +43,7 @@
 		<Icon name="remove_red_eye" sx={ic} /><span>{'조회수: '}</span>{number(o.json?.viewCount || 0)}
 	</p>
 	{#if f.useComment && ((o.json?.commentCount || 0) > 0 || showEmpty)}
-		<p class={cx(t, 'comment-cnt', row)}><Icon name="chat" sx={ic} /><span>{'코맨트: '}</span>{number(o.json?.commentCount || 0)}</p>
+		<p class={cx(t, 'comment-cnt', row)}><Icon name="chat" sx={ic} /><span>{'댓글: '}</span>{number(o.json?.commentCount || 0)}</p>
 	{/if}
 	{#if f.useLike && (r.LL > 0 || showEmpty)}
 		<p class={cx(t, 'like-cnt', row)}><Icon name="thumb_up" sx={ic} /><span>{'좋아요: '}</span>{number(r.LL || 0)}</p>

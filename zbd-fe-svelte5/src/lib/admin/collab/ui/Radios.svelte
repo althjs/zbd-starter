@@ -1,5 +1,6 @@
 <script lang="ts">
 	/** 라디오 묶음(MUI RadioGroup row) — 설정 묶음의 RadioGroup 과 같은 모양(공용 후보) */
+	import './collab.css'; // 라디오 모양(.adm-c-radio) — 이 파일을 안 불러오는 화면(사내 앱 등)에서 동그라미가 두 겹으로 보였다
 	import { cx, sx as toClass, type Sx } from '#lib/shared/mui/sx.ts';
 	let { value, options, onchange, sx = null }: { value: any; options: { value: any; label: string }[]; onchange: (v: any) => void; sx?: Sx | null } = $props();
 	const name = `adm-c-rg-${Math.random().toString(36).slice(2, 8)}`;

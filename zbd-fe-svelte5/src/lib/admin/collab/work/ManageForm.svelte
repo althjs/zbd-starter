@@ -32,6 +32,7 @@
 	import MarkdownShapeEditor from './MarkdownShapeEditor.svelte';
 	import MemoShapeEditor from './MemoShapeEditor.svelte';
 	import RenderCell, { type Col } from './RenderCell.svelte';
+	import { shapeLockedBy } from './shape-lock.ts';
 	import ShapeList from './ShapeList.svelte';
 	import { deleteItem, updateItem, updateShape } from './store.svelte.ts';
 
@@ -206,7 +207,8 @@
 	let memoEd = $state<any>();
 	const persist = (s: Shape) => updateShape(item.workId, s, sub);
 	async function openEditor(s: Shape) {
-		if (s.activeEditorName && s.activeEditorName !== profile?.name) return void alert(`${s.activeEditorName}님이 이미 편집 중입니다.`);
+		const busy = shapeLockedBy(s, profile?.name);
+		if (busy) return void alert(`${busy}님이 이미 편집 중입니다.`);
 		if (mdShape || memoShape) {
 			if ((mdEd?.hasChanges?.() || memoEd?.hasChanges?.()) && !(await confirm('수정 중인 내용이 있습니다. 닫고 새로 여시겠습니까?'))) return;
 			await mdEd?.forceClose?.();
@@ -468,7 +470,10 @@
 	onsave={saveShape}
 	onclose={async (s) => {
 		mdShape = null;
-		await persist({ ...s, activeEditorName: null });
+		// 함께 편집하던 사람이 먼저 저장했을 수 있다 — 내용은 최신 것을 두고 「편집 중」 표시만 푼다
+		const l = latest();
+		const now = ((isMain ? l.Json.shapes : l.Json.images?.[tab - 1]?.shapes) || []).find((x) => x.id === s.id);
+		await persist({ ...(now || s), activeEditorName: null });
 	}}
 />
 <MemoShapeEditor
