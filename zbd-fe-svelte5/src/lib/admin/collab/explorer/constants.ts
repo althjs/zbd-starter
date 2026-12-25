@@ -6,12 +6,21 @@ export function saveLastViewMode(vm: string) {
 		localStorage.setItem(LAST_VIEW_MODE_KEY, vm);
 	} catch {}
 }
-/** 마크다운 파일이면 마지막 모드를 붙인 주소 */
+/** 마지막 모드 — 주소에 viewMode 가 없을 때 이것으로 연다 */
+export function loadLastViewMode() {
+	try {
+		const v = localStorage.getItem(LAST_VIEW_MODE_KEY) || '';
+		return /^[123]$/.test(v) ? v : '';
+	} catch {
+		return '';
+	}
+}
+/** 마크다운·html 파일이면 마지막 모드를 붙인 주소 */
 export function withLastViewMode(url: string) {
-	if (!/\.md$/i.test(url)) return url;
+	if (!/\.(md|html?)$/i.test(url)) return url;
 	let vm = '';
 	try {
 		vm = localStorage.getItem(LAST_VIEW_MODE_KEY) || '';
 	} catch {}
-	return /^[123]$/.test(vm) ? `${url}?viewMode=${vm}` : url;
+	return /^[123]$/.test(vm) ? `${url}${url.includes('?') ? '&' : '?'}viewMode=${vm}` : url;
 }
