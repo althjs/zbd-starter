@@ -45,6 +45,17 @@ func jsParseIntAny(v any) float64 {
 // utf16Len — JS 의 s.length
 func utf16Len(s string) int { return len(utf16.Encode([]rune(s))) }
 
+// readablePosts — 읽어도 되는 글만(검색 결과에 섞인 비공개·개인 기록을 뺀다)
+func readablePosts(c *web.Ctx, list []*jsx.OrderedMap) []*jsx.OrderedMap {
+	out := []*jsx.OrderedMap{}
+	for _, o := range list {
+		if canReadPost(c, o) {
+			out = append(out, o)
+		}
+	}
+	return out
+}
+
 // findGroup — 게시판 목록에서 groupKey 가 같은 첫 게시판
 func findGroup(groups []any, groupKey any) *jsx.OrderedMap {
 	for _, g := range groups {
@@ -286,7 +297,8 @@ func boardList(c *web.Ctx) {
 					ecbErr(c, err)
 					return
 				}
-				posts := res.posts
+				posts := readablePosts(c, res.posts)
+				res.fixedPosts = readablePosts(c, res.fixedPosts)
 				if len(groupKeys) == 0 && groupKey != "" {
 					groupKeys = []any{groupKey}
 				}
@@ -378,7 +390,7 @@ func boardList(c *web.Ctx) {
 			}
 			ps := []*jsx.OrderedMap{}
 			for _, o := range rows {
-				if jsx.Number(o.V("status")) == 99 && !(userID != 0 && looseEq(o.V("userId"), userID)) {
+				if !canReadPost(c, o) {
 					continue
 				}
 				if g := findGroup(adminGroups, o.V("groupKey")); g != nil {
@@ -490,7 +502,7 @@ func boardPost(c *web.Ctx) {
 			c.Ecb("등록된 글이 없습니다.")
 			return
 		}
-		if jsx.Number(o.V("status")) == 99 && t.MemberType != "A" {
+		if !canReadPost(c, o) {
 			ecbCode(c, "비공개 글입니다.", "99")
 			return
 		}

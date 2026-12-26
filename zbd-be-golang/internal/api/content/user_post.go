@@ -12,19 +12,21 @@ import (
 
 	"zbd.kr/be/internal/jsx"
 	"zbd.kr/be/internal/lib/db"
+	"zbd.kr/be/internal/lib/util"
 	"zbd.kr/be/internal/web"
 )
 
 // GET /user/post?groupKey= — 내가 쓴 글
 func userPost(c *web.Ctx) {
+	// 로그인이 없으면 빈 목록 — 예전엔 userId 0 으로 찾아 관리자 글(비공개·웹오피스 포함)이 전부 나갔다(2026-12-26)
+	if tokenKey(c) == "" || c.Token.MemberType == "A" {
+		c.Scb([]any{})
+		return
+	}
 	query := `select postId, adminId, userId, groupKey, groupSubKey, title,
           status, jsonUser, UNIX_TIMESTAMP(createdAt)*1000 as createdAt, UNIX_TIMESTAMP(updatedAt)*1000 as updatedAt
           FROM posts WHERE userId = ?`
-	var key any = tokenKey(c)
-	if key == "" {
-		key = 0.0 // {key: 0}
-	}
-	args := []any{key}
+	args := []any{tokenKey(c)}
 	if gk := jsx.StrOrEmpty(c.QV("groupKey")); gk != "" {
 		query += " AND groupKey = ?"
 		args = append(args, gk)
@@ -236,6 +238,9 @@ func userPostList(c *web.Ctx) {
 	owner := (mine && tokenKey(c) != "") || t.MemberType == "A"
 	out := []any{}
 	for _, r := range rows {
+		if !canReadPost(c, r) {
+			continue
+		}
 		x := jsx.Assign(nil, r)
 		x.Set("name", c.App.PII.Dec(r.V("name")))
 		if !owner {
@@ -283,6 +288,9 @@ func userPostDetail(c *web.Ctx) {
 	if err != nil {
 		ecbErr(c, err)
 		return
+	}
+	if o != nil && !canReadPost(c, o) {
+		o = nil
 	}
 	c.Scb(nilIfNoMap(o))
 }
@@ -385,6 +393,13 @@ func cleanWidgetCategory(v any) any {
 	return jsx.Stringify(m)
 }
 
+// canReadPost — 이 요청이 글을 읽어도 되나(판정 = util.PostReadable)
+func canReadPost(c *web.Ctx, o *jsx.OrderedMap) bool {
+	key := tokenKey(c)
+	admin := key != "" && c.Token.MemberType == "A"
+	return util.PostReadable(jsx.Str(o.V("groupKey")), jsx.Number(o.V("status")), admin, key != "" && !admin && jsx.Str(o.V("userId")) == key)
+}
+
 func getUserPost(ctx context.Context, q db.Querier, postID any) (*jsx.OrderedMap, error) {
 	return db.QueryOne(ctx, q, `select postId, adminId, userId, groupKey, groupSubKey, title, jsonUser, json,
           status, UNIX_TIMESTAMP(createdAt)*1000 as createdAt,  UNIX_TIMESTAMP(updatedAt)*1000 as updatedAt
@@ -426,6 +441,10 @@ func userPostByID(c *web.Ctx) {
 			}
 			if looseEq(o.V("groupKey"), "LIFE") && (tokenKey(c) == "" || jsx.Str(o.V("userId")) != t.Key) {
 				c.Ecb("등록된 글이 없습니다.")
+				return
+			}
+			if !canReadPost(c, o) {
+				ecbCode(c, "비공개 글입니다.", "99")
 				return
 			}
 			pg := findBoth(o.V("groupKey"), false)

@@ -22,6 +22,7 @@ import (
 
 	"zbd.kr/be/internal/app"
 	"zbd.kr/be/internal/jsx"
+	"zbd.kr/be/internal/lib/util"
 	"zbd.kr/be/internal/web"
 )
 
@@ -525,6 +526,11 @@ func renderSeo(ctx context.Context, c *web.Ctx, conn *sql.Conn, rawP, p string, 
 			return err
 		}
 		if post == nil {
+			break
+		}
+		// 비공개 글·내부 기록은 제목·본문을 머리말에 싣지 않는다(머리말은 로그인과 상관없이 같다)
+		if !util.PostReadable(jsx.Str(post.V("groupKey")), jsx.Number(post.V("status")), false, false) {
+			s.robots = "noindex"
 			break
 		}
 		gk := strings.ToUpper(orStr(post.V("groupKey")))
