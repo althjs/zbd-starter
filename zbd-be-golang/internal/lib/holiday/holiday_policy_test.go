@@ -2,6 +2,7 @@ package holiday
 
 import (
 	"testing"
+	"time"
 
 	"zbd.kr/be/internal/jsx"
 )
@@ -38,5 +39,26 @@ func TestHolidayMergePolicy(t *testing.T) {
 	SetExtra(nil)
 	if Is("2026-10-16") {
 		t.Error("설정을 비워도 남음")
+	}
+}
+
+// 정책: 코드 표는 해마다 우주항공청 월력요항의 집계와 맞아야 한다 — 하루라도 빠지면 여기서 걸린다(2026-12-29 노동절·제헌절이 빠져 있었다)
+func TestHolidayYearTotals(t *testing.T) {
+	SetExtra(nil)
+	for _, w := range []struct{ year, red, off int }{{2026, 72, 120}, {2027, 72, 119}} {
+		red, off := 0, 0
+		for d := time.Date(w.year, 1, 1, 0, 0, 0, 0, time.UTC); d.Year() == w.year; d = d.AddDate(0, 0, 1) {
+			r := d.Weekday() == time.Sunday || Is(d.Format("2006-01-02"))
+			if r {
+				red++
+			}
+			if r || d.Weekday() == time.Saturday {
+				off++
+			}
+		}
+		t.Logf("%d: 공휴일 %d, 주 5일제 휴일 %d", w.year, red, off)
+		if red != w.red || off != w.off {
+			t.Errorf("%d: 공휴일 %d(기대 %d), 휴일 %d(기대 %d)", w.year, red, w.red, off, w.off)
+		}
 	}
 }
