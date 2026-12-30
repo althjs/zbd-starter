@@ -20,7 +20,7 @@
 	import TextField from '#lib/shared/mui/TextField.svelte';
 	import { alert } from '#lib/shared/ui/dialog.svelte.ts';
 	import { siteMetaOf } from '#lib/user/site.svelte.ts';
-	import { COOKIE_USER_LOGIN_PATH_KEY, session } from '#lib/user/session.svelte.ts';
+	import { COOKIE_USER_LOGIN_PATH_KEY, session, recheckProfile } from '#lib/user/session.svelte.ts';
 	import { SK } from '#lib/shared/storage-keys.ts';
 	import { cancelled, loginWithPasskey, passkeySupported } from '#lib/shared/passkey.ts';
 
@@ -60,6 +60,7 @@
 		return '/';
 	}
 	// 이미 로그인돼 있으면 들어오려던 곳으로(미니홈피 서브도메인에서 「친구 신청」 → 로그인 화면이 홈으로 보내던 것, 2026-10-03 대표 신고)
+	recheckProfile().catch(() => {}); // 다른 탭에서 이미 로그인했으면 아래가 바로 돌려보낸다
 	$effect(() => {
 		if (!session.profile?.userId) return;
 		const back = backUrl();

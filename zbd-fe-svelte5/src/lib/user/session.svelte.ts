@@ -29,6 +29,34 @@ export function loadProfile() {
 	return loading;
 }
 
+let rechecking: Promise<UserProfile | null> | null = null;
+
+/**
+ * 손님으로 열어 둔 화면인데 그사이 다른 탭에서 로그인했으면(표시 쿠키) 다시 읽는다 — 아니면 지금 값 그대로.
+ * 로그인 상태는 화면을 열 때 한 번만 확인해서, 가입 전에 열어 둔 탭이 이미 로그인한 회원을 로그인 화면으로 보냈다(2026-12-31).
+ */
+export function recheckProfile(): Promise<UserProfile | null> {
+	if (!session.checked) return loadProfile();
+	if (session.profile?.userId || !isLoggedIn('user')) return Promise.resolve(session.profile);
+	rechecking ||= api
+		.get('/service/user/profile')
+		.then((o) => {
+			if (o.ok && o.data?.userId) session.profile = o.data;
+			return session.profile;
+		})
+		.finally(() => (rechecking = null));
+	return rechecking;
+}
+
+/** 이 탭으로 돌아올 때마다 다시 확인(사용자 레이아웃이 한 번) */
+export function watchLogin() {
+	if (typeof window == 'undefined') return;
+	const f = () => document.visibilityState == 'visible' && recheckProfile().catch(() => {});
+	window.addEventListener('focus', f);
+	window.addEventListener('pageshow', f);
+	document.addEventListener('visibilitychange', f);
+}
+
 /** 돌아올 주소 쿠키 — 로그인 화면은 `?redirect=` 를 읽지 않는다(CLAUDE.md 「반복한 실수」) */
 export const COOKIE_USER_LOGIN_PATH_KEY = '__user_login_path';
 

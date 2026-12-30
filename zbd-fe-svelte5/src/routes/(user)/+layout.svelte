@@ -10,7 +10,7 @@
 	import Stack from '#lib/shared/mui/Stack.svelte';
 	import { loadSite } from '#lib/shared/site.svelte.ts';
 	import { registerZbdSite } from '#lib/user/zbdSite.ts';
-	import { loadProfile } from '#lib/user/session.svelte.ts';
+	import { loadProfile, watchLogin } from '#lib/user/session.svelte.ts';
 	import PostEditorDrawer from '#lib/user/post/PostEditorDrawer.svelte';
 	import { ensureUid } from '#lib/user/visit.ts';
 
@@ -22,6 +22,7 @@
 	if (typeof document != 'undefined') ensureUid(); // 브라우저 id(zbd_uid) — 로그인 토큰이 이 값에 묶인다
 	loadSite();
 	loadProfile();
+	watchLogin();
 	registerZbdSite();
 
 	let { children } = $props();
