@@ -49,11 +49,14 @@
 
 	$effect(() => void ensureBrowserUid());
 
+	let loginBusy = false; // 답을 기다리는 동안 엔터를 또 눌러도 한 번만
 	async function doLogin() {
+		if (loginBusy) return;
 		if (account.saveId) localStorage.setItem(LS.login, JSON.stringify({ id: account.id, saveId: account.saveId, hostingId: account.hostingId }));
 		else localStorage.removeItem(LS.login);
 		const body: any = { ...account, memberType: 'A' };
-		const o = await api.post('/service/login', body);
+		loginBusy = true;
+		const o = await api.post('/service/login', body).finally(() => (loginBusy = false));
 		if (!o.ok) return alert(o.error.message || '로그인 도중 오류가 발생하였습니다.');
 		done(o.data?.token);
 	}

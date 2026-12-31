@@ -45,9 +45,16 @@
 		const c = modalState.cur;
 		if (!c) return;
 		if (e.key == 'Enter' && c.kind != 'modal') {
+			// 포커스가 뒤 화면(로그인 암호 칸 등)에 남아 있다 — 거기까지 가면 그 일이 또 실행돼 창이 다시 뜬다. 그래서 먼저 받아 여기서 끝낸다
+			e.stopImmediatePropagation();
+			if ((e.target as Element | null)?.closest?.('.adm-modal-actions button')) return; // 창 안의 버튼(취소 등)을 고른 채면 그 버튼대로
 			e.preventDefault();
-			ok();
-		} else if (e.key == 'Escape') {
+			if (!e.repeat) ok();
+		}
+	}
+	function onEsc(e: KeyboardEvent) {
+		if (!modalState.cur) return;
+		if (e.key == 'Escape') {
 			e.preventDefault();
 			closeModal(false);
 		}
@@ -56,7 +63,7 @@
 	const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydowncapture={onKey} onkeydown={onEsc} />
 
 {#if modalState.cur}
 	{@const c = modalState.cur}
