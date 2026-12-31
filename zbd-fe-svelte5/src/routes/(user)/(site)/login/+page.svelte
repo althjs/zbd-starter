@@ -23,6 +23,8 @@
 	import { COOKIE_USER_LOGIN_PATH_KEY, session, recheckProfile } from '#lib/user/session.svelte.ts';
 	import { SK } from '#lib/shared/storage-keys.ts';
 	import { cancelled, loginWithPasskey, passkeySupported } from '#lib/shared/passkey.ts';
+	import LastLogin from '#lib/shared/login/LastLogin.svelte';
+	import { setLastLogin } from '#lib/shared/login/last-login.ts';
 
 	const LOGIN_KEY = SK.auth.userLogin;
 	const saved = (() => {
@@ -79,7 +81,8 @@
 		}
 		finish(o.data);
 	}
-	function finish(data: { token?: string; isAdditionalInfoRequired?: boolean }) {
+	function finish(data: { token?: string; isAdditionalInfoRequired?: boolean }, how = 'EMAIL') {
+		setLastLogin('user', how);
 		saveToken('user', data?.token); // 운영은 서버가 세션 쿠키로 심는다
 		if (data?.isAdditionalInfoRequired) {
 			location.replace('/user/my/account'); // 빠진 정보(닉네임·생년월일·주소)는 회원 정보에서 채운다 — /user/join 은 새 가입 화면
@@ -96,7 +99,7 @@
 	async function passkeyLogin() {
 		passkeyBusy = true;
 		try {
-			finish(await loginWithPasskey('user'));
+			finish(await loginWithPasskey('user'), 'PASSKEY');
 		} catch (e: any) {
 			if (!cancelled(e)) alert(e?.message || '지문·얼굴 로그인에 실패했어요.');
 		} finally {
@@ -126,11 +129,13 @@
 				<TextField bind:value={password} size="small" maxLength={100} placeholder="비밀번호를 입력하세요" type="password" />
 			</div>
 			<Checkbox bind:checked={saveId} label="아이디 저장" />
-			<MuiButton variant="contained" disabled={!valid} onclick={login} sx={{ width: '100%', marginTop: 12, marginBottom: 12 }}>로그인</MuiButton>
+			<MuiButton variant="contained" disabled={!valid} onclick={login} sx={{ width: '100%', marginTop: 12, marginBottom: 12, position: 'relative', overflow: 'visible' }}
+				>로그인<LastLogin realm="user" method="EMAIL" /></MuiButton
+			>
 
 			{#if canPasskey}
-				<MuiButton variant="outlined" disabled={passkeyBusy} onclick={passkeyLogin} sx={{ width: '100%', marginBottom: 16, gap: 6 }}
-					><Icon name="fingerprint" sx={{ fontSize: '20px' }} />지문·얼굴로 로그인</MuiButton
+				<MuiButton variant="outlined" disabled={passkeyBusy} onclick={passkeyLogin} sx={{ width: '100%', marginBottom: 16, gap: 6, position: 'relative', overflow: 'visible' }}
+					><Icon name="fingerprint" sx={{ fontSize: '20px' }} />지문·얼굴로 로그인<LastLogin realm="user" method="PASSKEY" /></MuiButton
 				>
 			{/if}
 			<Stack sx={{ gap: 40, marginTop: 8 }}>

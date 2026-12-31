@@ -19,7 +19,9 @@ export const SK = {
 		adminLoginPath: 'zbd:auth:adminLoginPath',
 		adminLogin: 'zbd:auth:adminLogin',
 		userLogin: 'zbd:auth:userLogin',
-		adminGroupId: 'zbd:auth:adminGroupId'
+		adminGroupId: 'zbd:auth:adminGroupId',
+		/** 이 브라우저에서 마지막으로 성공한 로그인 방법(EMAIL·PASSKEY·KAKAO·NAVER·GOOGLE) — 로그아웃해도 남긴다 */
+		lastLogin: (realm: 'admin' | 'user') => `zbd:auth:lastLogin:${realm}`
 	},
 	/** 관리자 화면 */
 	admin: {

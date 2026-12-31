@@ -15,6 +15,8 @@
 	import { alert } from '../ui/modal.svelte.ts';
 	import { ensureBrowserUid } from '../uid.ts';
 	import { cancelled, loginWithPasskey, passkeySupported } from '#lib/shared/passkey.ts';
+	import LastLogin from '#lib/shared/login/LastLogin.svelte';
+	import { setLastLogin } from '#lib/shared/login/last-login.ts';
 
 	// 로그인 방법 더하기(플러그인) — ext/ 에 부품을 두면 저절로 그린다(없으면 아무것도 없음)
 	const exts = Object.values(import.meta.glob('./ext/*.svelte', { eager: true })).map((m: any) => m.default);
@@ -63,7 +65,8 @@
 		if (!o.ok) return alert(o.error.message || '로그인 도중 오류가 발생하였습니다.');
 		done(o.data?.token);
 	}
-	function done(token?: string) {
+	function done(token?: string, how = 'EMAIL') {
+		setLastLogin('admin', how);
 		saveToken('admin', token); // 운영은 서버가 세션 쿠키로 심는다 — 본문에 토큰이 없다
 		const pre = localStorage.getItem(LS.loginPath);
 		goto(pre || '/admin');
@@ -74,7 +77,7 @@
 	async function doPasskey() {
 		passkeyBusy = true;
 		try {
-			done((await loginWithPasskey('admin')).token);
+			done((await loginWithPasskey('admin')).token, 'PASSKEY');
 		} catch (e: any) {
 			if (!cancelled(e)) alert(e?.message || '지문·얼굴 로그인에 실패했습니다.');
 		} finally {
@@ -151,11 +154,11 @@
 			<span>아이디 저장</span>
 		</label>
 
-		<button type="button" class="zl-btn" disabled={!valid} onclick={() => doLogin()}>로그인</button>
+		<div style="position:relative"><button type="button" class="zl-btn" disabled={!valid} onclick={() => doLogin()}>로그인</button><LastLogin realm="admin" method="EMAIL" /></div>
 
 		{#if canPasskey}
 			<div class="zl-or"><span>또는</span></div>
-			<button type="button" class="zl-btn zl-btn-line" disabled={passkeyBusy} onclick={doPasskey}><SvgIcon name="Fingerprint" />지문·얼굴로 로그인</button>
+			<button type="button" class="zl-btn zl-btn-line" disabled={passkeyBusy} onclick={doPasskey}><SvgIcon name="Fingerprint" />지문·얼굴로 로그인<LastLogin realm="admin" method="PASSKEY" /></button>
 		{/if}
 		{#each exts as Ext, i (i)}<Ext hostingId={account.hostingId} onDone={done} />{/each}
 	</div>
@@ -315,6 +318,7 @@
 		font-size: 16px;
 		font-weight: 700;
 		cursor: pointer;
+		position: relative;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
