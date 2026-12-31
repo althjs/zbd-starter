@@ -12,6 +12,10 @@ export type DialogItem = {
 	/** 본문을 직접 그릴 때 (약관처럼 HTML 이 긴 창) */
 	html?: string;
 	wide?: boolean;
+	/** 단추 글자(없으면 확인·취소) — danger 는 지우기처럼 되돌릴 수 없는 일(빨강) */
+	ok?: string;
+	cancel?: string;
+	danger?: boolean;
 	resolve: (v: boolean) => void;
 };
 

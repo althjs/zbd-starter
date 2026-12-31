@@ -5,13 +5,20 @@
 
 	function onKey(e: KeyboardEvent) {
 		const top = dialogs.list[dialogs.list.length - 1];
-		if (top && e.key == 'Escape' && top.kind != 'alert') {
+		if (!top) return;
+		if (e.key == 'Escape') {
+			e.stopImmediatePropagation(); // 맨 위 창만 — 뒤의 앱 창(AppWindow)까지 닫히지 않게
 			close(top.id, false);
+		} else if (e.key == 'Enter' && top.kind != 'modal' && !e.isComposing) {
+			// 엔터 = 확인. 막지 않으면 창을 연 버튼에 포커스가 남아 있어 그 버튼이 다시 눌려 창이 또 뜬다(관리자 AdminDialogs 와 같게)
+			e.preventDefault();
+			e.stopImmediatePropagation();
+			close(top.id, true);
 		}
 	}
 </script>
 
-<svelte:window onkeydown={onKey} />
+<svelte:window onkeydowncapture={onKey} />
 
 {#each dialogs.list as d (d.id)}
 	<div class="backdrop" role="presentation" onclick={() => d.kind == 'modal' && close(d.id, false)}></div>
@@ -31,9 +38,9 @@
 		{#if d.kind != 'modal'}
 			<div class="actions">
 				{#if d.kind == 'confirm'}
-					<button class="btn text" onclick={() => close(d.id, false)}>취소</button>
+					<button class="btn text" onclick={() => close(d.id, false)}>{d.cancel || '취소'}</button>
 				{/if}
-				<button class="btn primary" onclick={() => close(d.id, true)}>확인</button>
+				<button class="btn primary" class:danger={d.danger} onclick={() => close(d.id, true)}>{d.ok || '확인'}</button>
 			</div>
 		{/if}
 	</div>
@@ -82,6 +89,8 @@
 		font-size: 15px;
 		line-height: 1.6;
 		white-space: pre-wrap;
+		word-break: keep-all;
+		overflow-wrap: anywhere;
 		color: #333;
 		padding: 8px 0 12px;
 	}
@@ -116,6 +125,9 @@
 	}
 	.btn.primary {
 		color: var(--zbd-primary);
+	}
+	.btn.danger {
+		color: #d32f2f;
 	}
 	.btn.text {
 		color: var(--zbd-text-muted);
