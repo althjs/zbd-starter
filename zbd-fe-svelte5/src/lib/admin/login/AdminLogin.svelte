@@ -16,6 +16,9 @@
 	import { ensureBrowserUid } from '../uid.ts';
 	import { cancelled, loginWithPasskey, passkeySupported } from '#lib/shared/passkey.ts';
 
+	// 로그인 방법 더하기(플러그인) — ext/ 에 부품을 두면 저절로 그린다(없으면 아무것도 없음)
+	const exts = Object.values(import.meta.glob('./ext/*.svelte', { eager: true })).map((m: any) => m.default);
+
 	// 로고 = 「관리자 페이지」 설정 로고(서버가 문서에 실어 줌 → 없으면 지난 접속 때 받아 둔 설정) → 없으면 기본 Starter 로고
 	const cachedLogo = getMeta('SITE', 'logo');
 	const logoSrc = ADMIN_LOGO || (cachedLogo?.name ? `${adminImagePrefix(hostingIdOf(cachedLogo) || '')}/site/${cachedLogo.name}` : '');
@@ -154,6 +157,7 @@
 			<div class="zl-or"><span>또는</span></div>
 			<button type="button" class="zl-btn zl-btn-line" disabled={passkeyBusy} onclick={doPasskey}><SvgIcon name="Fingerprint" />지문·얼굴로 로그인</button>
 		{/if}
+		{#each exts as Ext, i (i)}<Ext hostingId={account.hostingId} onDone={done} />{/each}
 	</div>
 
 	<p class="zl-foot">Powered by ZBD Starter</p>
